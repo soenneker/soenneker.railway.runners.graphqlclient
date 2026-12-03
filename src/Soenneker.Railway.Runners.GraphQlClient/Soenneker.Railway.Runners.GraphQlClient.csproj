@@ -30,7 +30,7 @@
         <PackageReference Include="Soenneker.GraphQL.Generator" Version="11.0.230" />
         <PackageReference Include="Soenneker.GraphQl.Schema.Conversion" Version="11.0.115" />
         <PackageReference Include="Soenneker.GraphQl.Schema.Download" Version="11.0.220" />
-        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2804" />
+        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2805" />
         <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1902" />
     </ItemGroup>
     <ItemGroup>
