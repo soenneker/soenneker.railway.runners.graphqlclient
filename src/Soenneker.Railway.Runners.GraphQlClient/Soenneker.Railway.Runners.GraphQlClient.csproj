@@ -27,11 +27,11 @@
     <ItemGroup>
         <PackageReference Include="Soenneker.Extensions.LoggerConfiguration" Version="11.0.1507" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-        <PackageReference Include="Soenneker.GraphQL.Generator" Version="11.0.239" />
+        <PackageReference Include="Soenneker.GraphQL.Generator" Version="11.0.240" />
         <PackageReference Include="Soenneker.GraphQl.Schema.Conversion" Version="11.0.119" />
-        <PackageReference Include="Soenneker.GraphQl.Schema.Download" Version="11.0.230" />
-        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2825" />
-        <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1913" />
+        <PackageReference Include="Soenneker.GraphQl.Schema.Download" Version="11.0.231" />
+        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2827" />
+        <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1915" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Soenneker.Railway.Runners.GraphQlClient.Tests" />
