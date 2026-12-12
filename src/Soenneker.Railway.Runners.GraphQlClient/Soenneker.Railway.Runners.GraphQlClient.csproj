@@ -31,7 +31,7 @@
         <PackageReference Include="Soenneker.GraphQl.Schema.Conversion" Version="11.0.120" />
         <PackageReference Include="Soenneker.GraphQl.Schema.Download" Version="11.0.237" />
         <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2837" />
-        <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1923" />
+        <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1924" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Soenneker.Railway.Runners.GraphQlClient.Tests" />
