@@ -28,9 +28,9 @@
         <PackageReference Include="Soenneker.Extensions.LoggerConfiguration" Version="11.0.1516" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
         <PackageReference Include="Soenneker.GraphQL.Generator" Version="11.0.248" />
-        <PackageReference Include="Soenneker.GraphQl.Schema.Conversion" Version="11.0.122" />
+        <PackageReference Include="Soenneker.GraphQl.Schema.Conversion" Version="11.0.123" />
         <PackageReference Include="Soenneker.GraphQl.Schema.Download" Version="11.0.244" />
-        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2851" />
+        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2853" />
         <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1932" />
     </ItemGroup>
     <ItemGroup>
