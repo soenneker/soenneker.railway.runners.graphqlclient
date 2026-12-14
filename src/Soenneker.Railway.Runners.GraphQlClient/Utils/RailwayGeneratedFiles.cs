@@ -12,32 +12,35 @@ internal static class RailwayGeneratedFiles
 {
     internal static IReadOnlyList<GeneratedFile> Normalize(IEnumerable<GeneratedFile> files)
     {
-        var result = new List<GeneratedFile>();
+        var result = new List<GeneratedFile>(files.TryGetNonEnumeratedCount(out int count) ? count : 0);
         var groups = new Dictionary<string, (string Header, List<string> Members)>(StringComparer.Ordinal);
         foreach (GeneratedFile file in files)
         {
             string content = file.Content.Replace("GitHubBuilder", "GithubBuilder", StringComparison.Ordinal);
             content = content.Replace("GetPrivateNetworkEndpointRequestBuilder Endpoint =>", "GetPrivateNetworkEndpointRequestBuilder GetEndpoint =>", StringComparison.Ordinal)
                              .Replace("GetVolumeInstanceRequestBuilder Instance =>", "GetVolumeInstanceRequestBuilder GetInstance =>", StringComparison.Ordinal);
-            if (file.RelativePath.Replace('\\', '/') is "Types/Objects/CustomDomain.cs" or "Types/Objects/ServiceDomain.cs")
+            if (file.RelativePath.EndsWith("Domain.cs", StringComparison.Ordinal) && file.RelativePath.Replace('\\', '/') is "Types/Objects/CustomDomain.cs" or "Types/Objects/ServiceDomain.cs")
                 content = content.Replace("public string Domain {", "public string DomainValue {", StringComparison.Ordinal);
 
-            content = Regex.Replace(content, @"(public System\.Text\.Json\.JsonElement @?\w+ \{ get; init; \}) = null!;", "$1");
-            content = Regex.Replace(content, @"public enum (\w+)", "[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<$1>))]\npublic enum $1");
+            if (content.Contains("JsonElement ", StringComparison.Ordinal))
+                content = Regex.Replace(content, @"(public System\.Text\.Json\.JsonElement @?\w+ \{ get; init; \}) = null!;", "$1");
+            if (content.Contains("public enum ", StringComparison.Ordinal))
+                content = Regex.Replace(content, @"public enum (\w+)", "[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<$1>))]\npublic enum $1");
             Match group = Regex.Match(content, @"public sealed partial class (\w+Builder)\s*\{");
             if (group.Success && !group.Groups[1].Value.EndsWith("RequestBuilder", StringComparison.Ordinal))
             {
                 string name = group.Groups[1].Value;
-                // Group builders contain only transport construction and expression-bodied child accessors.
-                string header = content[..(group.Index + group.Length)];
-                string[] members = Regex.Matches(content, @"    public [^\r\n]+ => [^\r\n]+;").Select(m => m.Value).ToArray();
                 if (!groups.TryGetValue(name, out var existing))
-                    groups[name] = (header, new List<string>(members));
-                else
-                    existing.Members.AddRange(members);
+                {
+                    existing = (content[..(group.Index + group.Length)], new List<string>());
+                    groups.Add(name, existing);
+                }
+
+                foreach (ValueMatch match in Regex.EnumerateMatches(content, @"    public [^\r\n]+ => [^\r\n]+;"))
+                    existing.Members.Add(content.Substring(match.Index, match.Length));
                 continue;
             }
-            result.Add(file with { Content = content });
+            result.Add(ReferenceEquals(content, file.Content) ? file : file with { Content = content });
         }
         foreach (var (name, group) in groups)
         {
