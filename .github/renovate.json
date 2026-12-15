@@ -11,6 +11,12 @@
         "Soenneker.GraphQL.Generator"
       ],
       "description": "Generator upgrades require reviewing the Railway compatibility pass and its regression test."
+    },
+    {
+      "description": "Do not update exact NuGet pins like [1.2.3]",
+      "matchManagers": [ "nuget" ],
+      "matchCurrentValue": "/^\\[[^,]+\\]$/",
+      "enabled": false
     }
   ]
 }
