@@ -55,9 +55,9 @@ public sealed class FileOperationsUtil(
         // Validate generation before replacing the dedicated generated-source directory.
         string generatedDirectory = Path.Combine(projectDirectory, "Generated");
         var scalars = new Dictionary<string, string>();
-        foreach (Match scalar in Regex.Matches(sdl, @"(?m)^scalar (\w+)"))
+        foreach (ValueMatch scalar in Regex.EnumerateMatches(sdl, @"(?m)^scalar \w+"))
         {
-            string name = scalar.Groups[1].Value;
+            string name = sdl.Substring(scalar.Index + "scalar ".Length, scalar.Length - "scalar ".Length);
             // JSON preserves arbitrary objects, arrays and large numbers without precision loss.
             scalars[name] = name == "DateTime" ? "DateTimeOffset" : "System.Text.Json.JsonElement";
         }
@@ -82,8 +82,7 @@ public sealed class FileOperationsUtil(
         logger.LogInformation("Generated {Count} source files", files.Count);
         await fileUtil.Write(Path.Combine(repository, "graphql.schema"), sdl, cancellationToken: cancellationToken);
 
-        await dotnetUtil.Restore(project, cancellationToken: cancellationToken);
-        if (!await dotnetUtil.Build(project, true, "Release", false, cancellationToken: cancellationToken))
+        if (!await dotnetUtil.Build(project, true, "Release", restore: true, cancellationToken: cancellationToken))
             throw new InvalidOperationException("The regenerated Railway client did not build. Nothing was pushed.");
 
         // Explicit local targets are never committed or pushed by the runner.

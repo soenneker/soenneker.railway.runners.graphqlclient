@@ -27,7 +27,7 @@ internal static class RailwayGeneratedFiles
             if (content.Contains("public enum ", StringComparison.Ordinal))
                 content = Regex.Replace(content, @"public enum (\w+)", "[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<$1>))]\npublic enum $1");
             Match group = Regex.Match(content, @"public sealed partial class (\w+Builder)\s*\{");
-            if (group.Success && !group.Groups[1].Value.EndsWith("RequestBuilder", StringComparison.Ordinal))
+            if (group.Success && !group.Groups[1].ValueSpan.EndsWith("RequestBuilder", StringComparison.Ordinal))
             {
                 string name = group.Groups[1].Value;
                 if (!groups.TryGetValue(name, out var existing))
@@ -49,8 +49,10 @@ internal static class RailwayGeneratedFiles
                              string.Join("\n\n", group.Members.Distinct(StringComparer.Ordinal)) + "\n}\n";
             result.Add(new GeneratedFile($"Clients/Groups/{name}.cs", content));
         }
-        if (result.Select(file => file.RelativePath).Distinct(StringComparer.OrdinalIgnoreCase).Count() != result.Count)
-            throw new InvalidOperationException("Generated file paths collide. Generation stopped before overwriting the existing client.");
+        var paths = new HashSet<string>(result.Count, StringComparer.OrdinalIgnoreCase);
+        foreach (GeneratedFile file in result)
+            if (!paths.Add(file.RelativePath))
+                throw new InvalidOperationException("Generated file paths collide. Generation stopped before overwriting the existing client.");
         return result;
     }
 }
