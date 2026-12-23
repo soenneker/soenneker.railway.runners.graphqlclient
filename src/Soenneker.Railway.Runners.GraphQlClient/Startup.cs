@@ -1,3 +1,4 @@
+using Soenneker.Utils.Directory.Registrars;
 using Microsoft.Extensions.DependencyInjection;
 using Soenneker.GraphQL.Generator.Registrars;
 using Soenneker.GraphQl.Schema.Conversion.Registrars;
@@ -23,6 +24,7 @@ public static class Startup
     public static IServiceCollection SetupIoC(this IServiceCollection services)
     {
         services.AddHostedService<ConsoleHostedService>()
+                .AddDirectoryUtilAsSingleton()
                 .AddSingleton<IFileOperationsUtil, FileOperationsUtil>()
                 .AddRunnersManagerAsSingleton()
                 .AddFileDownloadUtilAsSingleton()

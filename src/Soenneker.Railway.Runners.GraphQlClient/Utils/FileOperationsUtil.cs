@@ -1,3 +1,4 @@
+using Soenneker.Utils.Directory.Abstract;
 using Soenneker.Utils.File.Abstract;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -21,7 +22,7 @@ namespace Soenneker.Railway.Runners.GraphQlClient.Utils;
 public sealed class FileOperationsUtil(
     ILogger<FileOperationsUtil> logger, IConfiguration configuration, IGitUtil gitUtil,
     IDotnetUtil dotnetUtil, IGraphQlGenerator generator,
-    IGraphQlSchemaDownloadUtil download, IGraphQlSchemaConversionUtil conversion, IFileUtil fileUtil) : IFileOperationsUtil
+    IGraphQlSchemaDownloadUtil download, IGraphQlSchemaConversionUtil conversion, IFileUtil fileUtil, IDirectoryUtil directoryUtil) : IFileOperationsUtil
 {
     public async ValueTask Process(CancellationToken cancellationToken = default)
     {
@@ -69,14 +70,14 @@ public sealed class FileOperationsUtil(
             ScalarMappings = scalars
         };
         var files = RailwayGeneratedFiles.Normalize(generator.Generate(sdl, options).Files);
-        if (Directory.Exists(generatedDirectory))
-            Directory.Delete(generatedDirectory, recursive: true);
+        if (await directoryUtil.Exists(generatedDirectory, cancellationToken))
+            await directoryUtil.Delete(generatedDirectory, cancellationToken: cancellationToken);
         foreach (var file in files)
         {
             string path = Path.GetFullPath(Path.Combine(generatedDirectory, file.RelativePath));
             if (!path.StartsWith(generatedDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Generated file is outside the output directory.");
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await fileUtil.CreateDirectory(Path.GetDirectoryName(path)!, cancellationToken: cancellationToken);
             await fileUtil.Write(path, file.Content, cancellationToken: cancellationToken);
         }
         logger.LogInformation("Generated {Count} source files", files.Count);
