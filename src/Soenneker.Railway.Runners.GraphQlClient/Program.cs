@@ -1,19 +1,17 @@
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration.EnvironmentVariables;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Soenneker.Enums.DeployEnvironment;
 using Soenneker.Extensions.LoggerConfiguration;
+using Soenneker.Runners.Hosting;
 
 namespace Soenneker.Railway.Runners.GraphQlClient;
 
 public sealed class Program
 {
     private static string? _environment;
-    private static CancellationTokenSource? _cts;
-
     public static async Task Main(string[] args)
     {
         _environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
@@ -21,25 +19,7 @@ public sealed class Program
         if (string.IsNullOrWhiteSpace(_environment))
             throw new Exception("ASPNETCORE_ENVIRONMENT is not set");
 
-        _cts = new CancellationTokenSource();
-        Console.CancelKeyPress += OnCancelKeyPress;
-
-        try
-        {
-            await CreateHostBuilder(args).RunConsoleAsync(_cts.Token);
-        }
-        catch (Exception e)
-        {
-            Log.Error(e, "Stopped program because of exception");
-            throw;
-        }
-        finally
-        {
-            Console.CancelKeyPress -= OnCancelKeyPress;
-
-            _cts.Dispose();
-            await Log.CloseAndFlushAsync();
-        }
+        await RunnerHost.Run(token => CreateHostBuilder(args).RunConsoleAsync(token));
     }
 
     /// <summary>
@@ -74,12 +54,6 @@ public sealed class Program
             .ConfigureServices((_, services) => { Startup.ConfigureServices(services); });
 
         return host;
-    }
-
-    private static void OnCancelKeyPress(object? sender, ConsoleCancelEventArgs eventArgs)
-    {
-        eventArgs.Cancel = true;
-        _cts?.Cancel();
     }
 }
 
