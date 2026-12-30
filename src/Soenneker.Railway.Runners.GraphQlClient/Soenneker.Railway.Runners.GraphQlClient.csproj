@@ -30,8 +30,8 @@
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
         <PackageReference Include="Soenneker.GraphQL.Generator" Version="11.0.275" />
         <PackageReference Include="Soenneker.GraphQl.Schema.Conversion" Version="11.0.137" />
-        <PackageReference Include="Soenneker.GraphQl.Schema.Download" Version="11.0.280" />
-        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2930" />
+        <PackageReference Include="Soenneker.GraphQl.Schema.Download" Version="11.0.281" />
+        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2932" />
         <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1978" />
     </ItemGroup>
     <ItemGroup>
